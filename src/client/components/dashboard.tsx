@@ -27,6 +27,9 @@ export function Dashboard() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{salon.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{salon.about}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Open: {Object.entries(salon.opening_hours).map(([day, hours]) => `${day.slice(0, 3)} ${hours}`).join(" · ")}
+        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

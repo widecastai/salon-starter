@@ -39,8 +39,10 @@ habit you have.
 ## The project (facts you can rely on)
 - Cloudflare Worker (Hono + `@hono/zod-openapi`) in `src/server/`, D1 database (binding `DB`), pages in
   `src/client/` (Preact + Tailwind), built by Vite into `dist/`.
-- `src/salon.json` holds the salon's **name** and **about** sentence (shown in the menu, the dashboard and the
-  sign-in page). Services, staff and prices live in the database: change them with a new migration.
+- `src/salon.json` holds the salon's **name**, **about** sentence (shown in the menu, the dashboard and the
+  sign-in page) and **opening_hours** (one line per day, `"09:00-19:00"` or `"closed"`; shown on the
+  dashboard). Customers can only book inside the opening hours.
+  Services, staff and prices live in the database: change them with a new migration.
 - **Owner login:** everything under `/api/` needs the owner to be signed in, except `/api/login`,
   `/api/logout`, `/api/session` and anything under `/api/public/`. Pages that customers use (for example a
   booking page) must work without the owner password: show them before the owner sign-in check in
