@@ -49,7 +49,9 @@ Wait for the answer. A pick without a reason → ask for the reason once.
   `--ring`, `--sidebar-primary`, `--sidebar-ring`, and `--background` / `--foreground` if the option changes
   them). Keep every other rule.
 - Load the chosen Google Font in `index.html` and use it in `src/client/styles.css`.
-- Keep the Demo banner readable (contrast ≥ 4.5).
+- Set `--muted-foreground` (small grey text) to a colour that fits the option, then run
+  `node .agents/skills/ux-review/scripts/ux-check.mjs`: EVERY contrast row (grey text and the Demo banner
+  included) must be 4.5 or more. Darken the text colour until it is, and say which numbers you fixed.
 - Delete `public/design-options.html`.
 - Add the learner's reason as one line at the top of `src/client/styles.css`:
   `/* Look: <option name>. Picked because: <learner's reason> */`

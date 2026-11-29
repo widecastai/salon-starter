@@ -97,27 +97,52 @@ if (bColor && bBg) {
 }
 
 // 2–5. tags in pages
-const BIG = /\b(min-h-11|min-h-12|min-h-\[44px\]|min-h-\[48px\]|h-11|h-12|h-14|h-16|py-3|py-4)\b/;
+const BIG = /\b(min-h-11|min-h-12|min-h-14|min-h-\[44px\]|min-h-\[48px\]|h-11|h-12|h-14|h-16|py-3|py-3\.5|py-4)\b/;
 const small = [], noAlt = [], noLabel = [];
+// Read JSX/HTML opening tags whole: braces and quotes may hold ">" (for example `onClick={() => x > 1}`).
+function tags(text, names) {
+  const out = [];
+  const re = new RegExp(`<(${names})\\b`, "g");
+  for (let m; (m = re.exec(text)); ) {
+    let i = m.index + m[0].length, depth = 0, quote = null;
+    for (; i < text.length; i++) {
+      const ch = text[i];
+      if (quote) { if (ch === quote) quote = null; continue; }
+      if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+      else if (ch === "{") depth++;
+      else if (ch === "}") depth--;
+      else if (ch === ">" && depth === 0) break;
+    }
+    out.push({ tag: m[1], attrs: text.slice(m.index + m[0].length, i), index: m.index });
+  }
+  return out;
+}
+const insideLabel = (text, index) => {
+  const before = text.slice(0, index);
+  const open = Math.max(before.lastIndexOf("<label"), before.lastIndexOf("<Label"));
+  const close = Math.max(before.lastIndexOf("</label>"), before.lastIndexOf("</Label>"));
+  return open > close;
+};
 for (const file of pages) {
   if (!existsSync(file)) { console.log(`No such page: ${rel(file)}`); continue; }
   const text = readFileSync(file, "utf8");
   const lineOf = (i) => text.slice(0, i).split("\n").length;
-  for (const m of text.matchAll(/<(button|Button|a|SelectTrigger|input|Input|select)\b([^>]*)>/gs)) {
-    const [tag, attrs] = [m[1], m[2]];
+  for (const { tag, attrs, index } of tags(text, "button|Button|a|SelectTrigger|input|Input|select")) {
     if (/type="hidden"|sr-only/.test(attrs)) continue;
-    const cls = attrs.match(/className=(?:"([^"]*)"|{[^}]*})/)?.[0] ?? "";
-    if (BIG.test(cls) || /size="lg"/.test(attrs)) continue;
+    // className={field} → read `const field = "…"` from the same file
+    const named = attrs.match(/className=\{\s*(\w+)\s*\}/)?.[1];
+    const resolved = named ? (text.match(new RegExp("(?:const|let)\\s+" + named + "\\s*=\\s*[\"'`]([^\"'`]*)"))?.[1] ?? "") : "";
+    if (BIG.test(attrs) || BIG.test(resolved) || /size="lg"/.test(attrs)) continue;
     if (tag === "a" && !/className=/.test(attrs)) continue; // plain text link inside a sentence
-    small.push(`${rel(file)}:${lineOf(m.index)} <${tag}>`);
+    small.push(`${rel(file)}:${lineOf(index)} <${tag}>`);
   }
-  for (const m of text.matchAll(/<img\b([^>]*)>/gs)) if (!/\balt=/.test(m[1])) noAlt.push(`${rel(file)}:${lineOf(m.index)}`);
-  for (const m of text.matchAll(/<(input|Input|textarea|Textarea)\b([^>]*)>/gs)) {
-    const attrs = m[2];
+  for (const { attrs, index } of tags(text, "img")) if (!/\balt=/.test(attrs)) noAlt.push(`${rel(file)}:${lineOf(index)}`);
+  for (const { attrs, index } of tags(text, "input|Input|textarea|Textarea|select|SelectTrigger")) {
     if (/type="(hidden|submit|button)"|aria-label=|aria-labelledby=/.test(attrs)) continue;
-    const id = attrs.match(/\bid="([^"]+)"/)?.[1];
-    if (id && new RegExp(`(htmlFor|for)="${id}"`).test(text)) continue;
-    noLabel.push(`${rel(file)}:${lineOf(m.index)}`);
+    if (insideLabel(text, index)) continue;
+    const id = attrs.match(/\bid=["{]+([^"}]+)/)?.[1];
+    if (id && new RegExp(`(htmlFor|for)=["{]+${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(text)) continue;
+    noLabel.push(`${rel(file)}:${lineOf(index)}`);
   }
 }
 row(2, "Tap size: buttons/links maybe under 44 px", small.length, small.length === 0, small.slice(0, 12).join(", ") + (small.length > 12 ? ` … +${small.length - 12} more` : ""));
