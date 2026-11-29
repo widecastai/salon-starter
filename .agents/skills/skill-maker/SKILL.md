@@ -20,7 +20,7 @@ laptop / files), Why, How we know it passed.
    Examples are ideas, not answers: the learner must pick or write their own.
 2. Keep their words. You may fix spelling and make each question checkable (yes / no, or a number), and say
    what you changed.
-3. Each check says **how** it is checked: by a test (`npx -y pnpm@9 test`), by reading files (say which), or
+3. Each check says **how** it is checked: by a test (`npm test`), by reading files (say which), or
    by the learner on their phone (the skill then asks the learner and waits for the answer).
    Never pretend to have looked at a phone.
 

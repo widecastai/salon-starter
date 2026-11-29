@@ -55,4 +55,4 @@ Wait for the answer. A pick without a reason → ask for the reason once.
 - Delete `public/design-options.html`.
 - Add the learner's reason as one line at the top of `src/client/styles.css`:
   `/* Look: <option name>. Picked because: <learner's reason> */`
-- Run the tests (`npx -y pnpm@9 test`). Then say what changed and how to see it.
+- Run the tests (`npm test`). Then say what changed and how to see it.

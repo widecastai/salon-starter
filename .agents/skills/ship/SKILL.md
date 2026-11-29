@@ -16,7 +16,7 @@ description: Safety scan before a change is saved to GitHub (and so published by
    5. the Demo banner on every page;
    6. database change without a new file in `migrations/`, or an old migration edited;
    7. the email on the save points (commits) of this change.
-2. Run the tests: `npx -y pnpm@9 test`. All must pass.
+2. Run the tests: `npm test`. All must pass.
 3. If every row is PASS: say `Safe to save` and what will happen next in one line ("When you merge, Cloudflare
    publishes it in about a minute; open your link on your phone to check").
 4. If a row is STOP: explain it in one plain sentence, say the smallest fix, and offer to do it. Do not save.

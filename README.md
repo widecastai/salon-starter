@@ -41,7 +41,7 @@ about a minute.
 
 ## Run it on your laptop (optional)
 Needs Node.js 22.6 or newer. Copy `.dev.vars.example` to `.dev.vars` and set your own password, then:
-`npx -y pnpm@9 install`, `npx -y pnpm@9 dev` → http://localhost:8787 . Tests: `npx -y pnpm@9 test`.
+`npx -y pnpm@9 install`, `npm run dev` → http://localhost:8787 . Tests: `npm test`.
 (Your AI agent can run these for you.)
 
 ## Credits and licences

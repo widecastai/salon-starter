@@ -48,8 +48,8 @@ habit you have.
   booking page) must work without the owner password: show them before the owner sign-in check in
   `src/client/app.tsx` and give them their own routes under `/api/public/` that return only what a customer
   needs (never other customers' names, emails or phones).
-- Install: `npx -y pnpm@9 install`. Tests: `npx -y pnpm@9 test` (Node 22.6 or newer).
-  Run locally: copy `.dev.vars.example` to `.dev.vars`, then `npx -y pnpm@9 dev` → http://localhost:8787.
+- Install: `npx -y pnpm@9 install`. Tests: `npm test` (Node 22.6 or newer).
+  Run locally: copy `.dev.vars.example` to `.dev.vars`, then `npm run dev` → http://localhost:8787.
 - Every new behaviour gets a test next to the code (`*.test.ts`), in the same change.
 
 ## Class skills (in `.agents/skills/`)

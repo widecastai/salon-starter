@@ -17,7 +17,7 @@ Never make up the checks yourself. If the learner gives fewer than 6, run the on
 many are missing.
 
 ## Step 2: automatic tests
-Run `npx -y pnpm@9 test` (if packages are missing, run `npx -y pnpm@9 install` first). Report
+Run `npm test` (if packages are missing, run `npx -y pnpm@9 install` first). Report
 `<pass> passed, <fail> failed`. If one fails: show its name and the one line that failed, explain in plain
 words, and propose a fix of the CODE. Never change, skip or delete a test to make it pass.
 
