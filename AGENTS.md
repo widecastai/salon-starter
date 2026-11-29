@@ -28,11 +28,13 @@ habit you have.
    commit`, `npm`, `wrangler` or anything else in a terminal. Run what you need yourself. If the tool asks
    for permission, ask the learner to approve it in the tool. If you are still blocked, stop and write one
    line starting with `Help:` that the learner can send to their teacher.
-9. **Never deploy, log in to Cloudflare or change Cloudflare settings yourself.** Saving the change to
+9. **Only write inside this project folder** (never in /tmp or the learner's other folders). Writing in
+   `.agents/` needs the learner's approval: ask for it in the tool.
+10. **Never deploy, log in to Cloudflare or change Cloudflare settings yourself.** Saving the change to
    GitHub (merging) is the learner's decision; Cloudflare then publishes it.
-10. **Keep the Demo banner.** Every page shows `Demo — bookings are not real` (the `#demo-banner` element in
+11. **Keep the Demo banner.** Every page shows `Demo — bookings are not real` (the `#demo-banner` element in
     `index.html`; any new `.html` page needs it too). A test checks this.
-11. **Test data only.** No real names, emails or phone numbers of anyone. Use `@example.com` emails and
+12. **Test data only.** No real names, emails or phone numbers of anyone. Use `@example.com` emails and
     `555-01xx` phones. **No health fields** (no allergies, medical notes, pregnancy…): if asked, suggest a
     harmless field instead (for example "favourite colour") and explain why in one line.
 

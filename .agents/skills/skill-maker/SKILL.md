@@ -41,6 +41,11 @@ laptop / files), Why, How we know it passed.
     `All 5 pass` or `Not yet: <numbers>` with the smallest next step for each.
   - `## Never` – never change code while checking; never mark a phone check PASS without the learner's answer.
 - Keep it under 60 lines. No scripts unless the learner asks.
+- **Saving it needs the learner's OK.** AI tools protect the `.agents/` folder, so writing there asks for
+  permission. Before you write, tell the learner in one line: "Your tool will ask to let me write in
+  .agents/skills: approve it." If it is still refused, save the same file as
+  `skill-draft/<name>/SKILL.md` inside the project (never outside the project, never in /tmp) and write one
+  `Help:` line for the teacher.
 
 ## Then
 Show the skill, and run it once on the current app so the learner sees their own report. Ask:
