@@ -50,7 +50,9 @@ const at = (h) => `${h.file}:${h.line}`;
 // 1. keys
 const KEY = /(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[\w-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY|wca_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{30,})/;
 const ASSIGNED = /(password|passwd|secret|token|api[_-]?key)\w*\s*[:=]\s*["'`]?[^"'`\s<>{}()]{8,}/i;
-const keyHits = added.filter((h) => KEY.test(h.text) || (ASSIGNED.test(h.text) && !/change-me-please|process\.env|c\.env|env\.|TEST_PASSWORD|example/i.test(h.text)));
+// A made-up password inside a test file (with "test" in it) is fine; a real-looking key never is.
+const testValue = (h) => /(\.test\.ts|test-helpers\.ts)$/.test(h.file) && /test|fake|dummy|example|wrong|nope/i.test(h.text);
+const keyHits = added.filter((h) => KEY.test(h.text) || (ASSIGNED.test(h.text) && !testValue(h) && !/change-me-please|process\.env|c\.env|env\.|TEST_PASSWORD|example/i.test(h.text)));
 const devVars = changedFiles.filter((c) => /(^|\/)\.dev\.vars$|(^|\/)\.env$/.test(c.file)).map((c) => `${c.file} (must never be saved)`);
 add(1, "Keys, tokens, passwords", [...keyHits.map(at), ...devVars]);
 

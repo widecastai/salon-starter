@@ -50,7 +50,9 @@ habit you have.
   needs (never other customers' names, emails or phones).
 - Install: `npx -y pnpm@9 install`. Tests: `npm test` (Node 22.6 or newer).
   Run locally: copy `.dev.vars.example` to `.dev.vars`, then `npm run dev` → http://localhost:8787.
-- Every new behaviour gets a test next to the code (`*.test.ts`), in the same change.
+- Every new behaviour gets a test next to the code (`*.test.ts`), in the same change. Server tests use
+  `startApp(t)` from `src/server/test-helpers.ts` (a fresh app + database; `owner(...)` is signed in,
+  `guest(...)` is a customer). Use `TEST_PASSWORD` from there; never write another password.
 
 ## Class skills (in `.agents/skills/`)
 `$spec-writer` (turns the learner's 5W1H into `SPEC.md`), `$design-picker` (3 looks, the learner picks),

@@ -1,67 +1,10 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { DatabaseSync } from "node:sqlite";
-import { before, test } from "node:test";
+import { test } from "node:test";
+import { MIGRATIONS, startApp } from "./test-helpers.ts";
 
-// Bundle the real routes with Vite's own bundler, then exercise them against
-// SQLite through a small stand-in for Cloudflare D1.
-const require = createRequire(import.meta.url);
-const { build } = createRequire(require.resolve("vite"))("esbuild");
-let bundle: string;
-let scenario = 0;
-before(async () => {
-  const result = await build({
-    entryPoints: [new URL("./index.ts", import.meta.url).pathname],
-    bundle: true, platform: "node", format: "esm", write: false,
-  });
-  bundle = `data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString("base64")}`;
-});
-
-// The class app reads its tables and test data from migrations/, in order.
-const MIGRATIONS = readdirSync(new URL("../../migrations/", import.meta.url))
-  .filter((f) => f.endsWith(".sql")).sort()
-  .map((f) => readFileSync(new URL(`../../migrations/${f}`, import.meta.url), "utf8"));
-export const TEST_PASSWORD = "test-owner-password";
-
-/** A stand-in for Cloudflare D1 on top of node:sqlite (same prepare/bind/all/first/run calls). */
-function fakeD1(db: DatabaseSync) {
-  return {
-    prepare(sql: string) {
-      let params: any[] = [];
-      const statement = {
-        bind(...p: any[]) { params = p; return statement; },
-        async all() { return { results: db.prepare(sql).all(...params) }; },
-        async first() { return db.prepare(sql).get(...params) ?? null; },
-        async run() {
-          const r = db.prepare(sql).run(...params);
-          return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } };
-        },
-      };
-      return statement;
-    },
-  };
-}
-
+// The real routes, run against SQLite through a small stand-in for Cloudflare D1 (see test-helpers.ts).
 async function setup(t: { after: (fn: () => void) => void }) {
-  const { default: app } = await import(`${bundle}#${scenario++}`);
-  const db = new DatabaseSync(":memory:");
-  t.after(() => db.close());
-  db.exec("PRAGMA foreign_keys = ON");
-  for (const sql of MIGRATIONS) db.exec(sql);
-  const env = { DB: fakeD1(db), OWNER_PASSWORD: TEST_PASSWORD };
-  const signIn = await app.request("/api/login", {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ password: TEST_PASSWORD }),
-  }, env);
-  const cookie = (signIn.headers.get("set-cookie") || "").split(";")[0];
-  const call = async (method: string, path: string, body?: object) => {
-    const response = await app.request(path, {
-      method, headers: { "content-type": "application/json", cookie },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    }, env);
-    return { status: response.status, body: await response.json() };
-  };
+  const { db, owner: call } = await startApp(t);
   const create = (patch: object = {}) => call("POST", "/api/appointments", {
     client_id: 1, staff_id: 1, scheduled_date: "2026-09-14", start_time: "10:00", service_ids: [1], ...patch,
   });
@@ -290,32 +233,20 @@ test("legacy invalid times do not prevent cancellation or metadata repair", asyn
 });
 
 test("the owner API is closed until the owner signs in with the secret password", async (t) => {
-  const { call } = await setup(t);
-  const { default: app } = await import(`${bundle}#${scenario++}`);
-  const db = new DatabaseSync(":memory:");
-  t.after(() => db.close());
-  for (const sql of MIGRATIONS) db.exec(sql);
-  const env = { DB: fakeD1(db), OWNER_PASSWORD: TEST_PASSWORD };
-  const anon = (path: string, init: RequestInit = {}) => app.request(path, init, env);
+  const { owner, guest } = await startApp(t);
   for (const path of ["/api/appointments", "/api/clients", "/api/stats", "/api/openapi.json"]) {
-    assert.equal((await anon(path)).status, 401, path);
+    assert.equal((await guest("GET", path)).status, 401, path);
   }
-  const wrong = await anon("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: "nope-nope" }) });
-  assert.equal(wrong.status, 401);
-  assert.equal((await (await anon("/api/session")).json()).owner, false);
-  assert.equal((await call("GET", "/api/session")).body.owner, true);
-  assert.equal((await call("GET", "/api/stats")).status, 200);
+  assert.equal((await guest("POST", "/api/login", { password: "nope-nope" })).status, 401);
+  assert.equal((await guest("GET", "/api/session")).body.owner, false);
+  assert.equal((await owner("GET", "/api/session")).body.owner, true);
+  assert.equal((await owner("GET", "/api/stats")).status, 200);
 });
 
 test("without an OWNER_PASSWORD secret nobody can sign in", async (t) => {
-  const { default: app } = await import(`${bundle}#${scenario++}`);
-  const db = new DatabaseSync(":memory:");
-  t.after(() => db.close());
-  for (const sql of MIGRATIONS) db.exec(sql);
-  const env = { DB: fakeD1(db) };
-  const r = await app.request("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: "" }) }, env);
-  assert.equal(r.status, 503);
-  assert.equal((await app.request("/api/clients", {}, env)).status, 401);
+  const { guest } = await startApp(t, { OWNER_PASSWORD: undefined });
+  assert.equal((await guest("POST", "/api/login", { password: "" })).status, 503);
+  assert.equal((await guest("GET", "/api/clients")).status, 401);
 });
 
 test("the test data has no real-looking people and no health fields", () => {
