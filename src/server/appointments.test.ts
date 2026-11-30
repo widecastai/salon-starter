@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { passwordIsSet, SET_PASSWORD_MESSAGE } from "../shared/owner-password.ts";
 import { MIGRATIONS, startApp } from "./test-helpers.ts";
 
 // The real routes, run against SQLite through a small stand-in for Cloudflare D1 (see test-helpers.ts).
@@ -247,6 +249,28 @@ test("without an OWNER_PASSWORD secret nobody can sign in", async (t) => {
   const { guest } = await startApp(t, { OWNER_PASSWORD: undefined });
   assert.equal((await guest("POST", "/api/login", { password: "" })).status, 503);
   assert.equal((await guest("GET", "/api/clients")).status, 401);
+});
+
+test("the example password from .dev.vars.example (and other public examples) never opens the owner pages", async (t) => {
+  const example = readFileSync(new URL("../../.dev.vars.example", import.meta.url), "utf8").match(/^OWNER_PASSWORD=(.*)$/m)?.[1]?.trim();
+  assert.ok(example, ".dev.vars.example has an OWNER_PASSWORD line");
+  for (const value of [example, "change-me-please", "Change-Me-Please ", "TYPE-YOUR-OWN-PASSWORD", "short-pw1", "", undefined]) {
+    const { guest } = await startApp(t, { OWNER_PASSWORD: value });
+    const login = await guest("POST", "/api/login", { password: value ?? "" });
+    assert.equal(login.status, 503, String(value));
+    assert.equal(login.body.error, SET_PASSWORD_MESSAGE);
+    const status = (await guest("GET", "/api/session")).body;
+    assert.equal(status.password_set, false, String(value));
+    assert.equal(status.owner, false);
+    assert.equal((await guest("GET", "/api/clients")).status, 401);
+  }
+});
+
+test("an owner password of the learner's own (10+ characters) works", async (t) => {
+  const { guest } = await startApp(t, { OWNER_PASSWORD: "test-own-salon-pass" });
+  assert.equal((await guest("GET", "/api/session")).body.password_set, true);
+  assert.equal((await guest("POST", "/api/login", { password: "test-own-salon-pass" })).status, 200);
+  assert.equal(passwordIsSet("test-Lotus-2026"), true);
 });
 
 test("the test data has no real-looking people and no health fields", () => {

@@ -1,5 +1,6 @@
 import type { Context, Next } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
+import { passwordIsSet, SET_PASSWORD_MESSAGE } from "../shared/owner-password";
 
 /**
  * Owner login (the safety floor of the class app).
@@ -33,10 +34,6 @@ function sameText(a: string, b: string): boolean {
   return diff === 0;
 }
 
-function passwordIsSet(password: string | undefined): password is string {
-  return typeof password === "string" && password.length >= 8;
-}
-
 async function isOwner(c: Context<AuthEnv>): Promise<boolean> {
   const password = c.env.OWNER_PASSWORD;
   if (!passwordIsSet(password)) return false;
@@ -58,7 +55,7 @@ export async function requireOwner(c: Context<AuthEnv>, next: Next) {
 export async function login(c: Context<AuthEnv>) {
   const password = c.env.OWNER_PASSWORD;
   if (!passwordIsSet(password)) {
-    return c.json({ error: "The owner password is not set yet. Add OWNER_PASSWORD (8+ characters) as a secret." }, 503);
+    return c.json({ error: SET_PASSWORD_MESSAGE }, 503);
   }
   let typed = "";
   try {

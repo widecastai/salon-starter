@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import salon from "../../salon.json";
+import { SET_PASSWORD_MESSAGE } from "../../shared/owner-password";
 
 /** The owner's sign-in page. The password lives in the OWNER_PASSWORD secret, never in the code. */
 export function OwnerLogin({ passwordSet, onSignedIn }: { passwordSet: boolean; onSignedIn: () => void }) {
@@ -38,17 +39,16 @@ export function OwnerLogin({ passwordSet, onSignedIn }: { passwordSet: boolean; 
         <p className="text-sm text-muted-foreground">Owner sign-in</p>
         {!passwordSet && (
           <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-            The owner password is not set yet. On Cloudflare add the secret OWNER_PASSWORD; on your laptop copy
-            .dev.vars.example to .dev.vars.
+            {SET_PASSWORD_MESSAGE}
           </p>
         )}
         <div className="space-y-2">
           <Label htmlFor="owner-password">Password</Label>
-          <Input id="owner-password" type="password" autoComplete="current-password" className="min-h-11"
+          <Input id="owner-password" type="password" disabled={!passwordSet} autoComplete="current-password" className="min-h-11"
             value={password} onInput={(e) => setPassword((e.target as HTMLInputElement).value)} />
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="min-h-11 w-full" disabled={busy || !password}>
+        <Button type="submit" className="min-h-11 w-full" disabled={busy || !password || !passwordSet}>
           {busy ? "Signing in..." : "Sign in"}
         </Button>
       </form>

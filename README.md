@@ -14,13 +14,17 @@ Then press the button:
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/widecastai/salon-starter)
 
-On the Cloudflare page:
-1. Sign in to Cloudflare (under 18: a parent makes the account and signs in) and connect your GitHub.
-2. Keep the names it suggests (or type your salon's name in lowercase-with-dashes).
-3. **OWNER_PASSWORD**: make up a new password (8 or more characters) for the salon owner. Not a password
-   you use anywhere else.
-4. Press **Create and deploy**. Cloudflare copies this project into your GitHub, makes your database and
-   publishes the app.
+On the Cloudflare page (**Set up your application**):
+1. Sign in to Cloudflare (under 18: a parent makes the account and signs in). If it asks, pick your account.
+2. **Git account**: press **New GitHub connection** and allow it. Cloudflare makes your own copy of this
+   project in your GitHub. Leave **Create private Git repository** unticked.
+3. **Project name**: keep `salon-booking`, or type your salon's name in lowercase-with-dashes.
+   Keep the database names it suggests.
+4. **OWNER_PASSWORD**: **Delete the example password and type your own.** 10 or more characters, a new one
+   you do not use anywhere else. (The app refuses the example password, so the owner sign-in stays locked
+   until you set your own.)
+5. Leave the build, deploy and preview commands and the switches as they are.
+6. Press **Deploy**. Cloudflare makes your database and publishes the app.
 
 You see it worked when your link (`https://<name>.<your-subdomain>.workers.dev`) opens on your phone, shows
 the black **Demo — bookings are not real** bar and the owner sign-in, and your password opens the dashboard.
@@ -40,7 +44,7 @@ about a minute.
 | Class skills | `.agents/skills/`: `$spec-writer`, `$design-picker`, `$ux-review`, `$qa-check`, `$ship`, `$skill-maker` |
 
 ## Run it on your laptop (optional)
-Needs Node.js 22.6 or newer. Copy `.dev.vars.example` to `.dev.vars` and set your own password, then:
+Needs Node.js 22.6 or newer. Copy `.dev.vars.example` to `.dev.vars` and replace the example with your own password (10+ characters), then:
 `npx -y pnpm@9 install`, `npm run dev` → http://localhost:8787 . Tests: `npm test`.
 (Your AI agent can run these for you.)
 

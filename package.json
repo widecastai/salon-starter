@@ -54,7 +54,7 @@
   "cloudflare": {
     "bindings": {
       "OWNER_PASSWORD": {
-        "description": "The salon owner's password to sign in to your app (8 or more characters). Make up a new one; do not reuse a password from another site."
+        "description": "Delete the example password and type your own: 10 or more characters, a new one you do not use on any other site. The app refuses the example."
       }
     }
   },
