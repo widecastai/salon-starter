@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { today } from "@/lib/dates";
 import salon from "../../salon.json";
+import { openingHoursText } from "../lib/opening-hours";
 
 export function Dashboard() {
   const { stats, navigate, calendarAppointments } = useApp();
@@ -28,7 +29,7 @@ export function Dashboard() {
         <h1 className="text-2xl font-bold tracking-tight">{salon.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{salon.about}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Open: {Object.entries(salon.opening_hours).map(([day, hours]) => `${day.slice(0, 3)} ${hours}`).join(" · ")}
+          Open: {openingHoursText(salon.opening_hours)}
         </p>
       </div>
 

@@ -86,3 +86,6 @@
     font-family: "Inter", system-ui, -apple-system, sans-serif;
   }
 }
+
+/* The salon footer (about + hours) is for customers; the owner sees the same on the dashboard. */
+html[data-owner] #salon-info { display: none; }

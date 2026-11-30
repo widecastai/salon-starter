@@ -25,7 +25,7 @@ export function App() {
   useEffect(() => {
     fetch("/api/session").then((r) => r.json() as Promise<Session>).then(setSession).catch(() => setSession({ owner: false, password_set: true }));
   }, []);
-  if (!session) return <div className="flex h-dvh items-center justify-center text-muted-foreground">Loading...</div>;
+  if (!session) return <div className="flex flex-1 items-center justify-center text-muted-foreground">Loading...</div>;
   if (!session.owner) return <OwnerLogin passwordSet={session.password_set} onSignedIn={() => setSession({ ...session, owner: true })} />;
   return <OwnerApp />;
 }
@@ -34,6 +34,12 @@ function OwnerApp() {
   const isAgent = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     return params.has("agent") || params.get("mode") === "agent";
+  }, []);
+
+  // The public salon footer (components/salon-info.tsx) is hidden while the owner's pages are open.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-owner", "");
+    return () => document.documentElement.removeAttribute("data-owner");
   }, []);
 
   useEffect(() => {

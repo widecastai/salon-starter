@@ -27,7 +27,7 @@ export function OwnerLogin({ passwordSet, onSignedIn }: { passwordSet: boolean; 
   };
 
   return (
-    <main className="flex min-h-[calc(100dvh-var(--demo-banner-height))] items-center justify-center bg-background p-4">
+    <main className="flex flex-1 items-center justify-center bg-background p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">

@@ -20,10 +20,13 @@ description: Safety scan before a change is saved to GitHub (and so published by
 3. If every row is PASS: say `Safe to save` and what will happen next in one line ("When you merge, Cloudflare
    publishes it in about a minute; open your link on your phone to check").
 4. If a row is STOP: explain it in one plain sentence, say the smallest fix, and offer to do it. Do not save.
-   For row 7 (a real email on a save point): the learner turns on GitHub → Settings → Emails → "Keep my email
-   addresses private" first; then, only after the learner says yes, change the author AND committer email of
-   this change's save points to their `@users.noreply.github.com` address (never a force push of the main
-   branch), and run the scan again. If you cannot, write `Help:` + one line for the teacher.
+   For row 7 (a real email on a save point): rewriting save points needs the **teacher's** yes, not only the
+   learner's. Stop and say: "Your email is on a save point. Ask your teacher in the teacher chat, then send me:
+   `My teacher approved this: <what the teacher said>`." Change nothing until the learner sends that line.
+   Then the learner turns on GitHub → Settings → Emails → "Keep my email addresses private" (if not on yet),
+   and you change the author AND committer email of this change's save points to their
+   `@users.noreply.github.com` address (never a force push of the main branch), and run the scan again.
+   If you cannot, write `Help:` + one line for the teacher.
 5. **Backup reminder** (when row 6 says the change touches the database): one line: "This changes your
    database. Your test bookings stay, but if you have bookings you want to keep, ask your teacher about a
    backup before you merge."
