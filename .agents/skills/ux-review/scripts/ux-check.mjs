@@ -97,7 +97,7 @@ if (bColor && bBg) {
 }
 
 // 2–5. tags in pages
-const BIG = /\b(min-h-11|min-h-12|min-h-14|min-h-\[44px\]|min-h-\[48px\]|h-11|h-12|h-14|h-16|py-3|py-3\.5|py-4)\b/;
+const BIG = /\b(min-h-11|min-h-12|min-h-14|min-h-\[44px\]|min-h-\[48px\]|h-11|h-12|h-14|h-16|py-3|py-3\.5|py-4|p-3|p-4|p-5)\b/;
 const small = [], noAlt = [], noLabel = [];
 // Read JSX/HTML opening tags whole: braces and quotes may hold ">" (for example `onClick={() => x > 1}`).
 function tags(text, names) {
