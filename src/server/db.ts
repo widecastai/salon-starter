@@ -27,6 +27,13 @@ export async function get<T = Record<string, unknown>>(sql: string, params: unkn
   return row ?? undefined;
 }
 
+/** A row that must exist (for example the one just saved). Throws if it is missing. */
+export async function getCreated<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T> {
+  const row = await get<T>(sql, params);
+  if (row === undefined) throw new Error("The saved row could not be read back");
+  return row;
+}
+
 /** An INSERT / UPDATE / DELETE. `lastInsertRowid` is the new row's id after an INSERT. */
 export async function run(sql: string, params: unknown[] = []): Promise<{ changes: number; lastInsertRowid: number }> {
   const result = await db().prepare(sql).bind(...params).run();

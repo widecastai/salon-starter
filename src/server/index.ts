@@ -1,5 +1,5 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
-import { initDB, query, get, run } from "./db.js";
+import { initDB, query, get, getCreated, run } from "./db.js";
 import { findConflicts, describeConflicts, toMinutes, type Busy } from "./scheduling.js";
 import { requireOwner, login, logout, session, type AuthEnv } from "./auth.js";
 
@@ -144,6 +144,16 @@ const ProductSchema = z.object({
   created_at: z.string(),
   updated_at: z.string(),
 }).openapi("Product");
+
+// Row types: what the database returns for each table, the same shape the API promises.
+type Client = z.infer<typeof ClientSchema>;
+type Staff = z.infer<typeof StaffSchema>;
+type Service = z.infer<typeof ServiceSchema>;
+type Appointment = z.infer<typeof AppointmentSchema>;
+type AppointmentService = z.infer<typeof AppointmentServiceSchema>;
+type AppointmentNote = z.infer<typeof AppointmentNoteSchema>;
+type BlockedSlot = z.infer<typeof BlockedSlotSchema>;
+type Product = z.infer<typeof ProductSchema>;
 
 const IdParam = z.object({ id: z.string().openapi({ description: "Resource ID" }) });
 
@@ -305,7 +315,7 @@ app.openapi(listAppointments, async (c) => {
     params,
   );
 
-  const appointments = await query<Record<string, unknown>>(
+  const appointments = await query<Appointment>(
     `SELECT a.*, cl.name as client_name, cl.phone as client_phone,
             s.name as staff_name, s.color as staff_color
      FROM appointments a
@@ -340,7 +350,7 @@ const getCalendar = createRoute({
 
 app.openapi(getCalendar, async (c) => {
   const { start, end } = c.req.valid("query");
-  const appointments = await query<Record<string, unknown>>(
+  const appointments = await query<Appointment>(
     `SELECT a.*, cl.name as client_name, cl.phone as client_phone,
             s.name as staff_name, s.color as staff_color
      FROM appointments a
@@ -353,16 +363,16 @@ app.openapi(getCalendar, async (c) => {
 
   // Attach services to each appointment
   for (const apt of appointments) {
-    const svcs = await query<Record<string, unknown>>(
+    const svcs = await query<AppointmentService>(
       `SELECT aps.*, sv.name as service_name FROM appointment_services aps
        LEFT JOIN services sv ON sv.id = aps.service_id
        WHERE aps.appointment_id = ?`,
       [apt.id],
     );
-    (apt as Record<string, unknown>).appointment_services = svcs;
+    apt.appointment_services = svcs;
   }
 
-  const blocked = await query<Record<string, unknown>>(
+  const blocked = await query<BlockedSlot>(
     `SELECT b.*, s.name as staff_name FROM blocked_slots b
      LEFT JOIN staff s ON s.id = b.staff_id
      WHERE b.blocked_date >= ? AND b.blocked_date <= ?
@@ -389,7 +399,7 @@ const getAppointment = createRoute({
 
 app.openapi(getAppointment, async (c) => {
   const { id } = c.req.valid("param");
-  const apt = await get<Record<string, unknown>>(
+  const apt = await get<Appointment>(
     `SELECT a.*, cl.name as client_name, cl.phone as client_phone,
             s.name as staff_name, s.color as staff_color
      FROM appointments a
@@ -400,7 +410,7 @@ app.openapi(getAppointment, async (c) => {
   );
   if (!apt) return c.json({ error: "Not found" }, 404);
 
-  const svcs = await query<Record<string, unknown>>(
+  const svcs = await query<AppointmentService>(
     `SELECT aps.*, sv.name as service_name FROM appointment_services aps
      LEFT JOIN services sv ON sv.id = aps.service_id
      WHERE aps.appointment_id = ?`,
@@ -408,7 +418,7 @@ app.openapi(getAppointment, async (c) => {
   );
   apt.appointment_services = svcs;
 
-  const notes = await query<Record<string, unknown>>(
+  const notes = await query<AppointmentNote>(
     "SELECT * FROM appointment_notes WHERE appointment_id = ? ORDER BY created_at DESC",
     [id],
   );
@@ -499,7 +509,7 @@ app.openapi(createAppointment, async (c) => {
     }
   }
 
-  const apt = await get<Record<string, unknown>>(
+  const apt = await getCreated<Appointment>(
     `SELECT a.*, cl.name as client_name, cl.phone as client_phone,
             s.name as staff_name, s.color as staff_color
      FROM appointments a
@@ -676,7 +686,7 @@ app.openapi(listClients, async (c) => {
   }
 
   const total = await get<{ count: number }>(`SELECT COUNT(*) as count FROM clients c ${where}`, params);
-  const clients = await query<Record<string, unknown>>(
+  const clients = await query<Client>(
     `SELECT c.*, (SELECT COUNT(*) FROM appointments WHERE client_id = c.id) as appointment_count
      FROM clients c ${where} ORDER BY c.name ASC LIMIT ? OFFSET ?`,
     [...params, limit, offset],
@@ -716,9 +726,9 @@ const getClient = createRoute({
 
 app.openapi(getClient, async (c) => {
   const { id } = c.req.valid("param");
-  const client = await get<Record<string, unknown>>("SELECT * FROM clients WHERE id = ?", [id]);
+  const client = await get<Client>("SELECT * FROM clients WHERE id = ?", [id]);
   if (!client) return c.json({ error: "Not found" }, 404);
-  const appointments = await query<Record<string, unknown>>(
+  const appointments = await query<Appointment>(
     `SELECT a.*, s.name as staff_name, s.color as staff_color,
             (SELECT GROUP_CONCAT(name, ', ')
              FROM (
@@ -760,7 +770,7 @@ app.openapi(createClient, async (c) => {
     "INSERT INTO clients (name, email, phone, notes) VALUES (?, ?, ?, ?)",
     [body.name, body.email || "", body.phone || "", body.notes || ""],
   );
-  const client = await get<Record<string, unknown>>("SELECT * FROM clients WHERE id = ?", [result.lastInsertRowid]);
+  const client = await getCreated<Client>("SELECT * FROM clients WHERE id = ?", [result.lastInsertRowid]);
   return c.json({ client }, 201);
 });
 
@@ -821,7 +831,7 @@ const listStaff = createRoute({
 });
 
 app.openapi(listStaff, async (c) => {
-  const staff = await query<Record<string, unknown>>(
+  const staff = await query<Staff>(
     `SELECT s.*,
             COUNT(a.id) as appointment_count,
             COALESCE(SUM(CASE WHEN a.status = 'completed' THEN 1 ELSE 0 END), 0) as completed_appointment_count,
@@ -871,7 +881,7 @@ app.openapi(createStaff, async (c) => {
     "INSERT INTO staff (name, email, phone, title, color) VALUES (?, ?, ?, ?, ?)",
     [body.name, body.email || "", body.phone || "", body.title || "", body.color || "#7c3aed"],
   );
-  const staff = await get<Record<string, unknown>>("SELECT * FROM staff WHERE id = ?", [result.lastInsertRowid]);
+  const staff = await getCreated<Staff>("SELECT * FROM staff WHERE id = ?", [result.lastInsertRowid]);
   return c.json({ staff }, 201);
 });
 
@@ -933,7 +943,7 @@ const listServices = createRoute({
 });
 
 app.openapi(listServices, async (c) => {
-  const services = await query<Record<string, unknown>>("SELECT * FROM services ORDER BY category ASC, name ASC");
+  const services = await query<Service>("SELECT * FROM services ORDER BY category ASC, name ASC");
   return c.json({ services }, 200);
 });
 
@@ -959,7 +969,7 @@ app.openapi(createService, async (c) => {
     "INSERT INTO services (name, description, duration, price, color, category) VALUES (?, ?, ?, ?, ?, ?)",
     [body.name, body.description || "", body.duration || 60, body.price || 0, body.color || "#6b7280", body.category || ""],
   );
-  const service = await get<Record<string, unknown>>("SELECT * FROM services WHERE id = ?", [result.lastInsertRowid]);
+  const service = await getCreated<Service>("SELECT * FROM services WHERE id = ?", [result.lastInsertRowid]);
   return c.json({ service }, 201);
 });
 
@@ -1107,7 +1117,7 @@ app.openapi(listProducts, async (c) => {
   if (q.category) { where += " AND p.category = ?"; params.push(q.category); }
 
   const total = await get<{ count: number }>(`SELECT COUNT(*) as count FROM products p ${where}`, params);
-  const products = await query<Record<string, unknown>>(
+  const products = await query<Product>(
     `SELECT * FROM products p ${where} ORDER BY p.name ASC LIMIT ? OFFSET ?`,
     [...params, limit, offset],
   );
@@ -1140,7 +1150,7 @@ app.openapi(createProduct, async (c) => {
     [body.name, body.brand || "", body.category || "", body.sku || "",
     body.price ?? 0, body.cost ?? 0, body.stock ?? 0, body.low_stock_alert ?? 5],
   );
-  const product = await get<Record<string, unknown>>("SELECT * FROM products WHERE id = ?", [result.lastInsertRowid]);
+  const product = await getCreated<Product>("SELECT * FROM products WHERE id = ?", [result.lastInsertRowid]);
   return c.json({ product }, 201);
 });
 

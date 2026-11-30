@@ -73,7 +73,7 @@ export function downloadDaySheet(
   const link = document.createElement("a");
   link.href = url;
   link.download = `opensalon-day-sheet-${date}.csv`;
-  document.body.append(link);
+  document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);

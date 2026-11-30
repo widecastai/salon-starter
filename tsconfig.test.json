@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src/**/*.test.ts",
+    "src/server/test-helpers.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

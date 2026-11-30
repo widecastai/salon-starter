@@ -20,6 +20,15 @@
     "paths": {
       "@/*": [
         "./src/client/*"
+      ],
+      "react": [
+        "./node_modules/preact/compat/"
+      ],
+      "react-dom": [
+        "./node_modules/preact/compat/"
+      ],
+      "react/jsx-runtime": [
+        "./node_modules/preact/jsx-runtime"
       ]
     },
     "types": [
@@ -33,6 +42,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "src/**/*.test.ts"
+    "src/**/*.test.ts",
+    "src/server/test-helpers.ts"
   ]
 }
