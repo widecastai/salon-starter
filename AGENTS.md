@@ -12,7 +12,7 @@ habit you have.
    line at the end ("Next, if you want: …") and do not do it.
 3. **Before you change files, say your plan in 1–3 lines.** After, say what changed in plain words, which
    files, and how the learner can see it on their phone or laptop. On the web, the learner saves your work
-   with Create PR and checks the preview link on the pull request before they merge: say what to check there.
+   by opening a pull request and checks the preview link on it before they merge: say what to check there.
 4. **Never invent facts about the learner's salon** (name, prices, opening hours, staff). If you need one,
    ask one short question with 2–3 choices and a "your own answer" option.
 
@@ -24,7 +24,8 @@ habit you have.
    (git-ignored). `.dev.vars.example` holds only the placeholder.
 7. **Any database change = a new migration file.** Make the next numbered file in `migrations/`
    (for example `migrations/0003_add_favourite_colour.sql`). Never edit a migration that already exists.
-   Say "this needs a migration" in your plan.
+   Say "this needs a migration" in your plan. Cloudflare applies new migrations when the learner merges and the change
+   is published; never ask the learner to apply them.
 8. **Never hand git or terminal commands to the learner.** Do not tell them to type `git add`, `git
    commit`, `npm`, `wrangler` or anything else in a terminal. Run what you need yourself. If the tool asks
    for permission, ask the learner to approve it in the tool. If you are still blocked, stop and write one
