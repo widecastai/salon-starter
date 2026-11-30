@@ -11,7 +11,8 @@ habit you have.
 2. **One change at a time.** Do the one thing asked. If you see something else worth changing, say it in one
    line at the end ("Next, if you want: …") and do not do it.
 3. **Before you change files, say your plan in 1–3 lines.** After, say what changed in plain words, which
-   files, and how the learner can see it on their phone or laptop.
+   files, and how the learner can see it on their phone or laptop. On the web, the learner saves your work
+   with Create PR and checks the preview link on the pull request before they merge: say what to check there.
 4. **Never invent facts about the learner's salon** (name, prices, opening hours, staff). If you need one,
    ask one short question with 2–3 choices and a "your own answer" option.
 
@@ -60,4 +61,5 @@ habit you have.
 `$spec-writer` (turns the learner's 5W1H into `SPEC.md`), `$design-picker` (3 looks, the learner picks),
 `$ux-review` (checks with numbers), `$qa-check` (tests + the learner's own checks), `$ship` (safety scan
 before saving to GitHub, and the showcase README), `$skill-maker` (the learner writes their own skill).
-When the learner's request matches a skill, use it.
+When the learner's request matches a skill, use it. When a message names a skill as `$name`, open
+`.agents/skills/<name>/SKILL.md` and follow it, even if skills are not loaded for you on their own.

@@ -39,9 +39,9 @@ the Deploy button section at the bottom):
 <about sentence>
 **Live demo:** <link>   (Demo — bookings are not real)
 ## What I built
-- <3–5 bullets in the learner's words: the booking page, their look and why, their own skill…>
-## How I check a change
-- <their acceptance skill name and its 5 checks, short>
+- <3–5 bullets in the learner's words: the booking page, their look and why, their own skill if any…>
+## How I check a change            (only if the learner has their own check skill; else leave this section out)
+- <their skill name and its checks, short>
 ## Built with
 Codex (AI agent) · Cloudflare Workers + D1 · based on OpenSalon (MIT)
 ```

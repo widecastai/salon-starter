@@ -1,20 +1,15 @@
 ---
 name: qa-check
-description: Check that a change really works before it is saved - run the automatic tests, then the learner's own 3 "it works" checks and 3 "try to break it" checks. Use when the learner asks "does it work?", "test it", "check my change", or before $ship.
+description: Check that a change really works before it is saved - run the automatic tests, then the learner's own "try to break it" checks and the spec's "Done when" lines. Use when the learner asks "does it work?", "test it", "check my change", or before $ship.
 ---
 
 # qa-check
 
-## Step 1: the learner's 6 checks
-Look in `SPEC*.md` for the learner's checks. If they are not there, ask for them in ONE message:
-```
-Write your 6 checks (short is fine):
-Works 1: …   Works 2: …   Works 3: …        (what a customer or the owner does, and what they should see)
-Break 1: …   Break 2: …   Break 3: …        (something wrong someone could do, and what should happen)
-Ideas for "break": an empty name, a time already taken, a date in the past, a very long text.
-```
-Never make up the checks yourself. If the learner gives fewer than 6, run the ones you have and say how
-many are missing.
+## Step 1: the learner's checks
+Use the checks the learner wrote in this message (`Break 1: …`, `Works 1: …`, any number), plus the
+"Done when" / "How" lines in `SPEC*.md` as the "it works" checks. Run exactly those: never ask for more and
+never make up new ones. Only if the learner gave no check at all and there is no spec, ask ONE question:
+`Which wrong thing could a customer do? For example: an empty name, a time already taken, a date in the past.`
 
 ## Step 2: automatic tests
 Run `npm test` (if packages are missing, run `npx -y pnpm@9 install` first). Report
