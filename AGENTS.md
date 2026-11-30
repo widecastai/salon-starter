@@ -13,6 +13,9 @@ habit you have.
 3. **Before you change files, say your plan in 1–3 lines.** After, say what changed in plain words, which
    files, and how the learner can see it on their phone or laptop. On the web, the learner saves your work
    by opening a pull request and checks the preview link on it before they merge: say what to check there.
+   The preview link shows the pages only: no salon data (services, bookings) and no owner sign-in. For
+   anything that needs data (a booking, the calendar, a new database field), tell the learner to check it
+   on their live link after they merge.
 4. **Never invent facts about the learner's salon** (name, prices, opening hours, staff). If you need one,
    ask one short question with 2–3 choices and a "your own answer" option.
 
@@ -43,9 +46,10 @@ habit you have.
 ## The project (facts you can rely on)
 - Cloudflare Worker (Hono + `@hono/zod-openapi`) in `src/server/`, D1 database (binding `DB`), pages in
   `src/client/` (Preact + Tailwind), built by Vite into `dist/`.
-- `src/salon.json` holds the salon's **name**, **about** sentence (shown in the menu, the dashboard and the
-  sign-in page) and **opening_hours** (one line per day, `"09:00-19:00"` or `"closed"`; shown on the
-  dashboard). Customers can only book inside the opening hours.
+- `src/salon.json` holds the salon's **name**, **about** sentence and **opening_hours** (one line per day,
+  `"09:00-19:00"` or `"closed"`). The about sentence and the opening hours show at the bottom of every public
+  page (the sign-in page, a booking page), with no sign-in, so the preview link shows them; the owner sees
+  them on the dashboard. Customers can only book inside the opening hours.
   Services, staff and prices live in the database: change them with a new migration.
 - **Owner login:** everything under `/api/` needs the owner to be signed in, except `/api/login`,
   `/api/logout`, `/api/session` and anything under `/api/public/`. Pages that customers use (for example a
